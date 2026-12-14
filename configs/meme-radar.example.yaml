@@ -1,0 +1,62 @@
+# meme-radar configuration example
+# Copy to configs/meme-radar.yaml for local/host runs or inject secrets via environment variables.
+# NEVER commit real tokens, passwords, or webhook secrets into git.
+
+server:
+  listen_addr: ":8082"
+  version: "0.1.0"
+  read_timeout_sec: 15
+  write_timeout_sec: 30
+  graceful_stop_sec: 15
+
+timescale:
+  # Override via TIMESCALE_DSN environment variable (required).
+  dsn: ""
+  max_conns: 8
+
+redis:
+  addr: "meme-redis:6379"
+  password: ""
+  db: 0
+
+algo:
+  base_url: "http://meme-algo:8090"
+  timeout_sec: 20
+
+okx:
+  base_url: "https://okx-api.chainvoy.fun"
+  bearer_token: "" # set via OKX_API_TOKEN
+  priority_lane: "P2"
+  max_pages: 3
+  page_limit: 100
+  timeout_sec: 15
+
+alert:
+  feishu_webhook_url: "" # set via ALERT_FEISHU_WEBHOOK_URL
+  feishu_secret: ""      # set via ALERT_FEISHU_SECRET
+  timeout_sec: 10
+
+radar:
+  enable_poll: false
+  enable_outcome_backfill: true
+  poll_interval_sec: 30
+  backfill_interval_sec: 300
+  active_lookback_hours: 1
+  active_token_limit: 500
+  detect_batch_size: 100
+  known_op_wallets: []
+  tracks:
+    track1_old_inner:
+      push_enabled: true
+      cooldown_sec: 7200
+    track2_old_revival:
+      push_enabled: true
+      cooldown_sec: 14400
+    track3_mid_24_72h:
+      push_enabled: false
+      cooldown_sec: 14400
+    track4_fresh_pvp:
+      push_enabled: false
+      cooldown_sec: 7200
+      global_cap_count: 10
+      global_cap_window_sec: 600

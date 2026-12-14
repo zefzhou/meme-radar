@@ -1,0 +1,47 @@
+# Production Compose for meme-radar (D11 host-build-deploy.sh compatible).
+# NO bundled DB or Redis container: connects to shared TimescaleDB, Redis, and meme-algo
+# over the external Docker network `meme-internal`.
+
+services:
+  server:
+    image: meme-radar:${IMAGE_TAG:-latest}
+    container_name: meme-radar
+    restart: unless-stopped
+    cpus: 0.25
+    mem_limit: 256m
+    environment:
+      MALLOC_ARENA_MAX: "2"
+      MEME_RADAR_CONFIG: ${MEME_RADAR_CONFIG:-/etc/meme-radar/meme-radar.yaml}
+      MEME_RADAR_LISTEN_ADDR: ":8082"
+      TIMESCALE_DSN: ${TIMESCALE_DSN:?TIMESCALE_DSN is required}
+      REDIS_ADDR: ${REDIS_ADDR:-meme-redis:6379}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      ALGO_URL: ${ALGO_URL:-http://meme-algo:8090}
+      OKX_API_URL: ${OKX_API_URL:-https://okx-api.chainvoy.fun}
+      OKX_API_TOKEN: ${OKX_API_TOKEN:-}
+      ALERT_FEISHU_WEBHOOK_URL: ${ALERT_FEISHU_WEBHOOK_URL:-}
+      ALERT_FEISHU_SECRET: ${ALERT_FEISHU_SECRET:-}
+      ENABLE_RADAR_POLL: ${ENABLE_RADAR_POLL:-false}
+      ENABLE_OUTCOME_BACKFILL: ${ENABLE_OUTCOME_BACKFILL:-true}
+      PUSH_TRACK1: ${PUSH_TRACK1:-true}
+      PUSH_TRACK2: ${PUSH_TRACK2:-true}
+      PUSH_TRACK3: ${PUSH_TRACK3:-false}
+      PUSH_TRACK4: ${PUSH_TRACK4:-false}
+    volumes:
+      - ./configs/meme-radar.yaml:/etc/meme-radar/meme-radar.yaml:ro
+    ports:
+      - "${MEME_RADAR_BIND:-127.0.0.1}:${MEME_RADAR_PORT:-18282}:8082"
+    networks:
+      meme-internal:
+        aliases:
+          - meme-radar
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--max-time", "2", "http://127.0.0.1:8082/healthz"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+networks:
+  meme-internal:
+    external: true

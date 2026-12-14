@@ -26,8 +26,11 @@ profile.cov
 go.work
 go.work.sum
 
-# env file
+# env file & local configs
 .env
+.env.local
+configs/meme-radar.yaml
+/bin
 
 # Editor/IDE
 # .idea/

@@ -1,0 +1,15 @@
+.git
+.gitignore
+.env
+.env.*
+*.test
+*.out
+*.prof
+coverage.*
+/bin
+/output
+configs/meme-radar.yaml
+*.local.yml
+*.local.yaml
+README.md
+docker-compose*.yml
