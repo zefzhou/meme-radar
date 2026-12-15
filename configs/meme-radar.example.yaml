@@ -1,5 +1,9 @@
+# FROZEN / OFFLINE ARCHIVE ONLY
+# All live polling, outcome backfilling, and direct Feishu alerts are disabled by default.
+# `debot-api` is permanently deprecated; future research uses `okx-api` and cleaned internal ledgers only.
+#
 # meme-radar configuration example
-# Copy to configs/meme-radar.yaml for local/host runs or inject secrets via environment variables.
+# Copy to configs/meme-radar.yaml for offline archive runs or inject secrets via environment variables.
 # NEVER commit real tokens, passwords, or webhook secrets into git.
 
 server:
@@ -38,7 +42,7 @@ alert:
 
 radar:
   enable_poll: false
-  enable_outcome_backfill: true
+  enable_outcome_backfill: false
   poll_interval_sec: 30
   backfill_interval_sec: 300
   active_lookback_hours: 1
@@ -47,10 +51,10 @@ radar:
   known_op_wallets: []
   tracks:
     track1_old_inner:
-      push_enabled: true
+      push_enabled: false
       cooldown_sec: 7200
     track2_old_revival:
-      push_enabled: true
+      push_enabled: false
       cooldown_sec: 14400
     track3_mid_24_72h:
       push_enabled: false

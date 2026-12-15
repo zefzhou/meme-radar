@@ -1,6 +1,18 @@
 # meme-radar
 
-Matrix-compliant Go 1.23 radar orchestrator service for BSC meme token detection, 4h OKX attribution drilldown, unbiased +4h/+24h outcome backfilling, and Feishu alerting.
+> **STATUS: FROZEN / OFFLINE ARCHIVE ONLY**
+>
+> 本仓库已全面冻结归档，**停止一切实盘轮询、效果回填与直连飞书告警**。
+>
+> - **解耦说明**：本阶段与代币发现路径彻底解耦，消除运维负担与告警噪音；代币发现路径留待单币分析做到极致后再独立重新评估。
+> - **数据源纪律**：**`debot-api` 已彻底弃用**，未来任何研究仅认 `okx-api` 与自有已清洗账本。
+> - **安全关闭态**：
+>   - `docker-compose.yml` 已将 `server` 移入 `profiles: ["offline-archive"]`，默认 `docker compose up` **不会启动任何实盘进程**；
+>   - `configs/meme-radar.example.yaml`、`.env.example` 与 `docker-compose.yml` 默认值均已固定为 `ENABLE_RADAR_POLL=false`、`ENABLE_OUTCOME_BACKFILL=false`、`PUSH_TRACK1..4=false`，确保零实盘轮询与零飞书直推。
+
+---
+
+Matrix-compliant Go 1.23 radar orchestrator service for BSC meme token detection, 4h OKX attribution drilldown, unbiased +4h/+24h outcome backfilling, and Feishu alerting (archived).
 
 ## Architecture
 
@@ -17,16 +29,16 @@ Matrix-compliant Go 1.23 radar orchestrator service for BSC meme token detection
 | `GET` | `/v1/radar/scorecard` | Aggregated scorecard by `(track, attr_label)` (`run_mode`, `days`) |
 | `GET` | `/v1/radar/tracks` | Active 4-track configuration, push flags, cooldowns, and blocked labels |
 
-## Track Defaults
+## Track Configuration (Frozen Archive Example Defaults)
 
-| Track | Push Default | Per-Token Cooldown | Global Cap |
-|-------|-------------|--------------------|------------|
-| `track1_old_inner` | `true` (`PUSH_TRACK1`) | 2h (`7200s`) | — |
-| `track2_old_revival` | `true` (`PUSH_TRACK2`) | 4h (`14400s`) | — |
+| Track | Example Push Flag | Per-Token Cooldown | Global Cap |
+|-------|------------------|--------------------|------------|
+| `track1_old_inner` | `false` (`PUSH_TRACK1`) | 2h (`7200s`) | — |
+| `track2_old_revival` | `false` (`PUSH_TRACK2`) | 4h (`14400s`) | — |
 | `track3_mid_24_72h` | `false` (`PUSH_TRACK3`) | 4h (`14400s`) | — |
 | `track4_fresh_pvp` | `false` (`PUSH_TRACK4`) | 2h (`7200s`) | 10 triggers / 10m |
 
-Feishu pushes are always suppressed for attribution labels `wash_churn`, `retail_fomo`, and `thin_inactive`.
+Feishu pushes are disabled across all tracks in the frozen archive configuration and are always suppressed for attribution labels `wash_churn`, `retail_fomo`, and `thin_inactive`.
 
 ## Development
 
@@ -38,4 +50,4 @@ make build
 
 ## Configuration
 
-Copy `.env.example` to `.env` and `configs/meme-radar.example.yaml` to `configs/meme-radar.yaml`. `TIMESCALE_DSN` is required; background polling defaults to `ENABLE_RADAR_POLL=false` and outcome backfilling defaults to `ENABLE_OUTCOME_BACKFILL=true`.
+Copy `.env.example` to `.env` and `configs/meme-radar.example.yaml` to `configs/meme-radar.yaml`. `TIMESCALE_DSN` is required; in the frozen archive configuration, `ENABLE_RADAR_POLL=false`, `ENABLE_OUTCOME_BACKFILL=false`, and `PUSH_TRACK1..4=false` are all disabled by default, and `docker-compose.yml` requires `--profile offline-archive` to start.

@@ -1,9 +1,14 @@
-# Production Compose for meme-radar (D11 host-build-deploy.sh compatible).
-# NO bundled DB or Redis container: connects to shared TimescaleDB, Redis, and meme-algo
+# FROZEN / OFFLINE ARCHIVE ONLY
+# All services are gated behind `profiles: ["offline-archive"]` so that a default
+# `docker compose up` starts ZERO live processes, and all polling / outcome backfill /
+# Feishu push flags default to false. `debot-api` is permanently deprecated.
+#
+# Original note: connects to shared TimescaleDB, Redis, and meme-algo
 # over the external Docker network `meme-internal`.
 
 services:
   server:
+    profiles: ["offline-archive"]
     image: meme-radar:${IMAGE_TAG:-latest}
     container_name: meme-radar
     restart: unless-stopped
@@ -13,7 +18,7 @@ services:
       MALLOC_ARENA_MAX: "2"
       MEME_RADAR_CONFIG: ${MEME_RADAR_CONFIG:-/etc/meme-radar/meme-radar.yaml}
       MEME_RADAR_LISTEN_ADDR: ":8082"
-      TIMESCALE_DSN: ${TIMESCALE_DSN:?TIMESCALE_DSN is required}
+      TIMESCALE_DSN: ${TIMESCALE_DSN:-} # required when running with --profile offline-archive
       REDIS_ADDR: ${REDIS_ADDR:-meme-redis:6379}
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
       ALGO_URL: ${ALGO_URL:-http://meme-algo:8090}
@@ -22,9 +27,9 @@ services:
       ALERT_FEISHU_WEBHOOK_URL: ${ALERT_FEISHU_WEBHOOK_URL:-}
       ALERT_FEISHU_SECRET: ${ALERT_FEISHU_SECRET:-}
       ENABLE_RADAR_POLL: ${ENABLE_RADAR_POLL:-false}
-      ENABLE_OUTCOME_BACKFILL: ${ENABLE_OUTCOME_BACKFILL:-true}
-      PUSH_TRACK1: ${PUSH_TRACK1:-true}
-      PUSH_TRACK2: ${PUSH_TRACK2:-true}
+      ENABLE_OUTCOME_BACKFILL: ${ENABLE_OUTCOME_BACKFILL:-false}
+      PUSH_TRACK1: ${PUSH_TRACK1:-false}
+      PUSH_TRACK2: ${PUSH_TRACK2:-false}
       PUSH_TRACK3: ${PUSH_TRACK3:-false}
       PUSH_TRACK4: ${PUSH_TRACK4:-false}
     volumes:
